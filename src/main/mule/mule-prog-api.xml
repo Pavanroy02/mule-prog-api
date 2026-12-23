@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="9d70c3ed-0e96-4ee6-9473-b22c6dc6bebe" >
+		<http:listener-connection host="0.0.0.0" port="8081" />
+	</http:listener-config>
+	<flow name="mule-prog-apiFlow" doc:id="f65d8b4b-d708-4754-a68b-eb777fdc6ef9" >
+		<http:listener doc:name="Listener" doc:id="d3c2827e-9e14-4265-bd6d-3774bcb73fc8" config-ref="HTTP_Listener_config" path="/test"/>
+		<logger level="INFO" doc:name="Logger" doc:id="667409e1-efc3-454f-bc7e-ba9b2014c1ad" message="+++++Start++++"/>
+		<ee:transform doc:name="Transform Message" doc:id="33ac9e59-1a61-427e-8834-826e5b599a0a">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+	
+"Message":"Success"
+	
+}]]></ee:set-payload>
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="VarOne" ><![CDATA[10]]></ee:set-variable>
+				
+								<ee:set-variable variableName="VarTwo" ><![CDATA[20]]></ee:set-variable>
+				
+								<ee:set-variable variableName="VarThree" ><![CDATA[30]]></ee:set-variable>
+				
+			</ee:variables>
+		</ee:transform>
+		<set-variable value="#[40]" doc:name="Set Variable" doc:id="cb7f3646-ce4c-432b-9496-dcaa670158c2" variableName="VarFour"/>
+		<flow-ref doc:name="Flow Reference" doc:id="ab64df0a-d2c2-4939-85c3-9e03e6459c33" name="Sub_Flow"/>
+		<flow-ref doc:name="Flow Reference" doc:id="2b107bcd-9bb7-455f-93a8-06670e74354d" name="Private_Flow"/>
+		<http:request method="GET" doc:name="Request" doc:id="4663ca0b-d6a3-4d7d-860a-345d95be5bd9" url="https://jsonplaceholder.typicode.com/posts" />
+		<logger level="INFO" doc:name="Logger" doc:id="f00f33b6-225b-4015-8392-e14de0d83ae1" message="+++++End++++"/>
+	</flow>
+	<sub-flow name="Sub_Flow" doc:id="075d0665-881b-427b-b239-084d7a6d4115" >
+		<logger level="INFO" doc:name="Logger" doc:id="5c32dbef-5bad-44d2-943e-833d89b44557" message="+++++This is a SubFlow++++"/>
+		<ee:transform doc:name="Transform Message" doc:id="b364de8e-e7b8-4ebe-b37d-c0851c1225a9" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+"Message": "Entered Subflow Transformer"
+	
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</sub-flow>
+	<flow name="Private_Flow" doc:id="2f0506c8-67b0-4e54-bc11-2fd3b0241a01">
+		<logger level="INFO" doc:name="Logger" doc:id="1e8b3e5f-c1c8-4f40-b396-d02f9fdc7405" message="++++Entered Private Flow++++"/>
+		<ee:transform doc:name="Transform Message" doc:id="f0e52734-620f-4eb6-b5bd-b647f95d2273">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"Message": "Private Flow Entered"
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+</mule>
